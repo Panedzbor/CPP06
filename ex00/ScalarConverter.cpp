@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <limits>
 #include <cerrno>
+#include <iomanip>
 
 LiteralType validateChar(int i)
 {
@@ -58,9 +59,9 @@ LiteralType validateLiteral(const std::string& literal)
         return INVALID;
     }
 
-    if (tokens.number.find_first_not_of("0123456789") != std::string::npos || 
+    if ((tokens.number.find_first_not_of("0123456789") != std::string::npos || tokens.number.empty()) || 
         (!tokens.fraction.empty() && tokens.fraction.find_first_not_of("0123456789") != std::string::npos) ||
-        (tokens.fraction.empty() && tokens.float_specifier))
+        (tokens.fraction.empty() && tokens.dotIndicated))
         return INVALID;
 
     if (tokens.float_specifier)
@@ -88,6 +89,7 @@ void ScalarConverter::convert(const std::string& literal)
 {
     Scalars scalars = {0, 0, 0, 0};
     LiteralType type = validateLiteral(literal);
+    std::cout << std::fixed << std::setprecision(1);
 
     switch (type)
     {
@@ -127,7 +129,11 @@ void ScalarConverter::convert(const std::string& literal)
         {
             char* end;
             double d = std::strtod(literal.c_str(), &end);
-            if (errno == ERANGE || d > std::numeric_limits<float>::max() || d < -std::numeric_limits<float>::max())
+            if (errno == ERANGE)
+                break;
+            else if (d != d || d == std::numeric_limits<double>::infinity() || d == -std::numeric_limits<double>::infinity())
+            {/* skip */}
+            else if (d > std::numeric_limits<float>::max() || d < -std::numeric_limits<float>::max())
                 break;
 
             scalars.f = static_cast<float>(d);
@@ -159,8 +165,7 @@ void ScalarConverter::convert(const std::string& literal)
                 break;
 
             scalars.d = d;
-            if (scalars.d != scalars.d || scalars.d == std::numeric_limits<double>::infinity() || scalars.d == -std::numeric_limits<double>::infinity() ||
-                scalars.d > std::numeric_limits<int>::max() || scalars.d < std::numeric_limits<int>::min())
+            if (scalars.d != scalars.d || scalars.d == std::numeric_limits<double>::infinity() || scalars.d == -std::numeric_limits<double>::infinity())
             {
                 scalars.f = static_cast<float>(scalars.d);
                 std::cout << "char: impossible\n";
@@ -174,6 +179,15 @@ void ScalarConverter::convert(const std::string& literal)
                 std::cout << "char: impossible\n";
                 std::cout << "int: impossible\n";
                 std::cout << "float: impossible\n";
+                std::cout << "double: " << scalars.d << "\n";
+                return;
+            }
+            if (scalars.d > std::numeric_limits<int>::max() || scalars.d < std::numeric_limits<int>::min())
+            {
+                scalars.f = static_cast<float>(scalars.d);
+                std::cout << "char: impossible\n";
+                std::cout << "int: impossible\n";
+                std::cout << "float: " << scalars.f << "f\n";
                 std::cout << "double: " << scalars.d << "\n";
                 return;
             }

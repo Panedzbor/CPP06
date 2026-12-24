@@ -8,7 +8,7 @@ OBJS = $(SRCS:%.cpp=$(OBJ_DIR)/%.o)
 INCLUDES = $(wildcard *.hpp)
 RM = rm -rf
 
-.PHONY: all clean fclean re
+.PHONY: all clean fclean re test
 
 all: $(NAME)
 
@@ -24,5 +24,8 @@ clean:
 
 fclean: clean
 	$(RM) $(NAME)
+
+test: re
+	./test.sh
 
 re: fclean all
