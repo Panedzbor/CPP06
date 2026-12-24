@@ -66,7 +66,7 @@ tests=(
 )
 
 for arg in "${tests[@]}"; do
-    echo "========== Testing: $arg =========="
+    echo "========== Testing: \"$arg\" =========="
     ./a.out "$arg"
     echo
 done
