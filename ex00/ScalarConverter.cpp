@@ -205,36 +205,6 @@ void ScalarConverter::convert(const std::string& literal)
         case INVALID:
             break;
     }
+    
     std::cout << "Invalid literal\n";
 }
-
-
-
-// non displayable chars
-// overflow
-// no sense conversion
-
-/*
-we get the input, convert it to string and pass to convert()
-
-vaidate the type
-    
-tokenizer
-[sign][number][dot][fraction][float specifier]
-[char]
-[sign][string][float specifier]
-
-if len str == 1 -> check char -> hande char
-else if str[0] == "-" -> sign active, else sign = ""
-if str[0 or 1] is number -> number active -> iterate until dot or end
-    if dot found -> check number + iterate until float specifier or end
-        if float specifier found -> check drob and after specifier -> handle float
-        else check drob -> handle double
-    else -> check number
-else -> check if str is inf / inff / nan / nanf -> handle float / double
-
-char - check for displayable char -> static cast
-int - check overflow, check printability -> static cast
-float - check overflow, check printability -> static cast
-double - check overflow, check printability -> static cast
-*/
