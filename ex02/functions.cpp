@@ -46,7 +46,7 @@ void identify(Base& p)
 {
     try
     {
-        dynamic_cast<A&>(p);
+        (void)dynamic_cast<A&>(p);
         std::cout << "Reference belongs to class A\n";
     }
     catch(...)
@@ -54,7 +54,7 @@ void identify(Base& p)
 
     try
     {
-        dynamic_cast<B&>(p);
+        (void)dynamic_cast<B&>(p);
         std::cout << "Reference belongs to class B\n";
     }
     catch(...)
@@ -62,10 +62,10 @@ void identify(Base& p)
 
     try
     {
-        dynamic_cast<C&>(p);
+        (void)dynamic_cast<C&>(p);
         std::cout << "Reference belongs to class C\n";
     }
     catch(...)
     {}
-    
+
 }
